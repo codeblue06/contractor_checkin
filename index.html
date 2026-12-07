@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0b3d91">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="USP Fire Services contractor sign-in / sign-out">
   <title>USP Fire Services - Sign In/Out</title>
   <style>
@@ -14,10 +15,13 @@
       --primary-dark: #082c6b;
       --success: #0a7a3e;
       --error: #b91c1c;
+      --warning: #d97706;
       --bg: #f0f4f8;
       --card: #ffffff;
       --text: #1a202c;
       --muted: #4a5568;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -25,16 +29,23 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
     }
+
+    html { height: 100%; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100%;
+      min-height: 100dvh;
       line-height: 1.45;
       padding: 16px;
-      padding-bottom: 40px;
+      padding-top: calc(16px + var(--safe-top));
+      padding-bottom: calc(32px + var(--safe-bottom));
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: contain;
     }
 
     .container {
@@ -44,18 +55,19 @@
 
     header {
       text-align: center;
-      margin-bottom: 20px;
-      padding-top: 8px;
+      margin-bottom: 18px;
+      padding-top: 4px;
     }
 
     header h1 {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       color: var(--primary);
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     header p {
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       color: var(--muted);
       margin-top: 4px;
     }
@@ -70,10 +82,10 @@
 
     .status {
       text-align: center;
-      padding: 24px 16px;
+      padding: 28px 16px;
       border-radius: 12px;
       font-weight: 600;
-      font-size: 1rem;
+      font-size: 1.05rem;
     }
 
     .status.loading {
@@ -88,64 +100,110 @@
     }
 
     .status .icon {
-      font-size: 2.2rem;
+      font-size: 2.4rem;
       display: block;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .status small {
+      display: block;
+      margin-top: 10px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #991b1b;
     }
 
     .fid-box {
       background: #eff6ff;
       border: 2px dashed var(--primary);
       border-radius: 12px;
-      padding: 14px;
+      padding: 16px;
       text-align: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .fid-box .label {
       font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .fid-box .value {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       color: var(--primary);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+    .loc-info {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .loc-info .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+    }
+
+    .loc-info .row + .row {
+      border-top: 1px solid #edf2f7;
+    }
+
+    .loc-info .label { font-weight: 500; }
+
+    .loc-info .value {
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .loc-info .value.good { color: var(--success); }
+    .loc-info .value.warn { color: var(--warning); }
+    .loc-info .value.bad  { color: var(--error); }
+
     label {
       display: block;
       font-weight: 600;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
       color: var(--text);
     }
 
     input[type="text"] {
       width: 100%;
-      padding: 14px 16px;
-      font-size: 1rem;
+      padding: 16px 16px;
+      font-size: 16px;
       border: 2px solid #cbd5e0;
-      border-radius: 10px;
-      margin-bottom: 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
       background: #fff;
       transition: border-color 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     input[type="text"]:focus {
       outline: none;
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11, 61, 145, 0.15);
     }
 
     .radio-group {
       display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
 
     .radio-group label {
@@ -154,16 +212,19 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 14px 8px;
+      padding: 16px 10px;
       border: 2px solid #cbd5e0;
-      border-radius: 10px;
+      border-radius: 12px;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 1rem;
       cursor: pointer;
       margin-bottom: 0;
       transition: all 0.15s;
       background: #fff;
       position: relative;
+      min-height: 56px;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .radio-group input {
@@ -179,7 +240,12 @@
       color: var(--primary);
     }
 
-    button[type="submit"] {
+    .radio-group label:active {
+      transform: scale(0.98);
+    }
+
+    button[type="submit"],
+    .retry-btn {
       width: 100%;
       padding: 18px;
       font-size: 1.15rem;
@@ -187,30 +253,50 @@
       color: white;
       background: var(--primary);
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
-      transition: background 0.15s;
-      margin-top: 8px;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 6px;
+      min-height: 56px;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
     }
 
-    button[type="submit"]:active {
+    button[type="submit"]:active,
+    .retry-btn:active {
       background: var(--primary-dark);
+      transform: scale(0.98);
     }
 
     button[type="submit"]:disabled {
       background: #a0aec0;
       cursor: not-allowed;
+      transform: none;
+    }
+
+    .retry-btn {
+      background: #eff6ff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      margin-top: 16px;
+      font-size: 1rem;
+    }
+
+    .retry-btn:active {
+      background: #dbeafe;
     }
 
     .success-msg {
       text-align: center;
-      padding: 20px;
+      padding: 22px 16px;
       background: #ecfdf5;
       border-radius: 12px;
       color: var(--success);
       font-weight: 600;
       display: none;
       margin-top: 16px;
+      font-size: 1.05rem;
     }
 
     .success-msg.visible {
@@ -219,16 +305,39 @@
 
     .footer {
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 24px;
+      margin-top: 22px;
+      line-height: 1.5;
     }
 
     .coords {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: #718096;
       text-align: center;
-      margin-top: 8px;
+      margin-top: 10px;
+      word-break: break-all;
+      padding: 0 8px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid #cbd5e0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spinner { animation: none; }
+      button, .radio-group label { transition: none; }
     }
   </style>
 </head>
@@ -241,7 +350,7 @@
 
     <div id="statusCard" class="card">
       <div id="status" class="status loading">
-        <span class="icon">📍</span>
+        <div class="spinner"></div>
         Checking your location…
       </div>
     </div>
@@ -252,12 +361,35 @@
         <div class="value" id="fidDisplay">--------</div>
       </div>
 
-      <form id="signForm">
+      <div class="loc-info" id="locInfo">
+        <div class="row">
+          <span class="label">Accuracy</span>
+          <span class="value" id="accuracyValue">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Distance to site</span>
+          <span class="value" id="distanceValue">—</span>
+        </div>
+        <div class="row">
+          <span class="label">Status</span>
+          <span class="value" id="geoStatus">—</span>
+        </div>
+      </div>
+
+      <form id="signForm" autocomplete="on">
         <label for="company">Company Name</label>
-        <input type="text" id="company" name="company" required placeholder="e.g. ABC Fire Services" autocomplete="organization">
+        <input type="text" id="company" name="company" required
+               placeholder="e.g. ABC Fire Services"
+               autocomplete="organization"
+               enterkeyhint="next"
+               autocapitalize="words">
 
         <label for="fullname">Your Full Name</label>
-        <input type="text" id="fullname" name="fullname" required placeholder="e.g. John Doe" autocomplete="name">
+        <input type="text" id="fullname" name="fullname" required
+               placeholder="e.g. John Doe"
+               autocomplete="name"
+               enterkeyhint="done"
+               autocapitalize="words">
 
         <label>Reason</label>
         <div class="radio-group" id="reasonGroup">
@@ -299,61 +431,37 @@
   </div>
 
   <script>
-    // ============================================================
-    // CONFIGURATION - Change these if the site or email changes
-    // ============================================================
     const TARGET_LAT = -18.148917;
     const TARGET_LNG = 178.451194;
-    const MAX_RADIUS_METERS = 20;          // 20 metres
+    const MAX_RADIUS_METERS = 20;
     const EMAIL_TO = "estates.services@usp.ac.fj";
-    // ============================================================
 
-    /*
-     * Haversine formula
-     * Calculates the great-circle distance between two points on Earth
-     * (decimal degrees). Returns distance in metres.
-     */
     function haversineDistance(lat1, lon1, lat2, lon2) {
-      const R = 6371000; // Earth's mean radius in metres
+      const R = 6371000;
       const toRad = (deg) => deg * Math.PI / 180;
-
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
-
       const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
                 Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
                 Math.sin(dLon / 2) * Math.sin(dLon / 2);
-
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
       return R * c;
     }
 
-    /*
-     * Daily FID (Fire ID)
-     * Creates a new random 10-character code once per calendar day
-     * and stores it in localStorage for matching against the Excel register.
-     */
     function getDailyFID() {
-      const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+      const today = new Date().toISOString().slice(0, 10);
       const stored = localStorage.getItem("usp_fire_fid");
-
       if (stored) {
         try {
           const data = JSON.parse(stored);
-          if (data.date === today && data.fid) {
-            return data.fid;
-          }
-        } catch (e) { /* ignore */ }
+          if (data.date === today && data.fid) return data.fid;
+        } catch (e) {}
       }
-
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let fid = "";
       const array = new Uint8Array(10);
       crypto.getRandomValues(array);
-      for (let i = 0; i < 10; i++) {
-        fid += chars[array[i] % chars.length];
-      }
-
+      for (let i = 0; i < 10; i++) fid += chars[array[i] % chars.length];
       localStorage.setItem("usp_fire_fid", JSON.stringify({ date: today, fid: fid }));
       return fid;
     }
@@ -365,152 +473,205 @@
     const coordsDisplay = document.getElementById("coordsDisplay");
     const successMsg    = document.getElementById("successMsg");
     const submitBtn     = document.getElementById("submitBtn");
+    const accuracyValue = document.getElementById("accuracyValue");
+    const distanceValue = document.getElementById("distanceValue");
+    const geoStatus     = document.getElementById("geoStatus");
+
+    let isSubmitting = false;
 
     function showError(message, icon = "🚫") {
       statusEl.className = "status error";
-      statusEl.innerHTML = `<span class="icon">${icon}</span>${message}`;
+      statusEl.innerHTML = `
+        <span class="icon">${icon}</span>
+        ${message}
+        <button type="button" class="retry-btn" id="retryBtn">Try again</button>
+      `;
       formCard.style.display = "none";
       statusCard.style.display = "block";
+      const retryBtn = document.getElementById("retryBtn");
+      if (retryBtn) retryBtn.addEventListener("click", () => checkLocation());
     }
 
     function showLoading(message = "Checking your location…") {
       statusEl.className = "status loading";
-      statusEl.innerHTML = `<span class="icon">📍</span>${message}`;
+      statusEl.innerHTML = `<div class="spinner"></div>${message}`;
       formCard.style.display = "none";
       statusCard.style.display = "block";
+    }
+
+    function updateLocInfo(lat, lng, accuracy) {
+      const dist = Math.round(haversineDistance(lat, lng, TARGET_LAT, TARGET_LNG));
+      const acc = Math.round(accuracy || 999);
+
+      accuracyValue.textContent = `±${acc} m`;
+      accuracyValue.className = "value";
+      if (acc <= 20) accuracyValue.classList.add("good");
+      else if (acc <= 50) accuracyValue.classList.add("warn");
+      else accuracyValue.classList.add("bad");
+
+      distanceValue.textContent = `${dist} m`;
+      distanceValue.className = "value";
+      if (dist <= MAX_RADIUS_METERS) distanceValue.classList.add("good");
+      else distanceValue.classList.add("bad");
+
+      if (dist <= MAX_RADIUS_METERS) {
+        geoStatus.textContent = "Inside geofence";
+        geoStatus.className = "value good";
+      } else {
+        geoStatus.textContent = "Outside geofence";
+        geoStatus.className = "value bad";
+      }
     }
 
     function showForm(lat, lng, accuracy) {
       statusCard.style.display = "none";
       formCard.style.display = "block";
       successMsg.classList.remove("visible");
-
+      isSubmitting = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "OK / Submit";
       fidDisplay.textContent = getDailyFID();
-      coordsDisplay.textContent = `Your location: ${lat.toFixed(6)}, ${lng.toFixed(6)} (±${Math.round(accuracy)} m)`;
+      updateLocInfo(lat, lng, accuracy);
+      coordsDisplay.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)} (±${Math.round(accuracy)} m)`;
     }
 
     function isInsideGeofence(lat, lng) {
       return haversineDistance(lat, lng, TARGET_LAT, TARGET_LNG) <= MAX_RADIUS_METERS;
     }
 
-    function checkLocation() {
-      showLoading();
-
-      if (!navigator.geolocation) {
-        showError("Geolocation is not supported by this browser.");
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          const accuracy = position.coords.accuracy || 999;
-
-          if (isInsideGeofence(lat, lng)) {
-            showForm(lat, lng, accuracy);
-          } else {
-            const dist = Math.round(haversineDistance(lat, lng, TARGET_LAT, TARGET_LNG));
-            showError(
-              `You are not at the authorised location.<br>
-               Please move closer to the site and try again.<br><br>
-               <small>Distance: ~${dist} m (limit ${MAX_RADIUS_METERS} m)</small>`
-            );
-          }
-        },
-        (error) => {
-          let msg = "Unable to get your location.";
-          if (error.code === error.PERMISSION_DENIED) {
-            msg = "Location permission denied.<br>Please allow location access and reload the page.";
-          } else if (error.code === error.POSITION_UNAVAILABLE) {
-            msg = "Location information is unavailable.<br>Please try again outdoors or near a window.";
-          } else if (error.code === error.TIMEOUT) {
-            msg = "Location request timed out.<br>Please try again.";
-          }
-          showError(msg, "⚠️");
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 0
+    function getPosition(options = {}) {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject({ code: 0, message: "Geolocation not supported" });
+          return;
         }
-      );
+        const opts = {
+          enableHighAccuracy: true,
+          timeout: options.timeout || 15000,
+          maximumAge: 0,
+          ...options
+        };
+        navigator.geolocation.getCurrentPosition(resolve, reject, opts);
+      });
     }
 
-    document.getElementById("signForm").addEventListener("submit", function (e) {
+    async function checkLocation() {
+      showLoading("Checking your location…");
+      try {
+        let position = await getPosition({ timeout: 15000 });
+
+        // Second attempt if accuracy is still poor (common on phones)
+        if ((position.coords.accuracy || 999) > 80) {
+          showLoading("Improving GPS accuracy…");
+          try {
+            const better = await getPosition({ timeout: 12000 });
+            if ((better.coords.accuracy || 999) < (position.coords.accuracy || 999)) {
+              position = better;
+            }
+          } catch (_) {}
+        }
+
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy || 999;
+        const dist = Math.round(haversineDistance(lat, lng, TARGET_LAT, TARGET_LNG));
+
+        if (isInsideGeofence(lat, lng)) {
+          showForm(lat, lng, accuracy);
+        } else {
+          showError(
+            `You are not at the authorised location.
+             <small>
+               Distance: <strong>~${dist} m</strong> (limit ${MAX_RADIUS_METERS} m)<br>
+               Accuracy: <strong>±${Math.round(accuracy)} m</strong><br>
+               ${lat.toFixed(6)}, ${lng.toFixed(6)}
+             </small>`
+          );
+        }
+      } catch (error) {
+        let msg = "Unable to get your location.";
+        if (error.code === 1) msg = "Location permission denied.<br>Please allow location access and try again.";
+        else if (error.code === 2) msg = "Location unavailable.<br>Try again outdoors or near a window.";
+        else if (error.code === 3) msg = "Location request timed out.<br>Please try again.";
+        showError(msg, "⚠️");
+      }
+    }
+
+    document.getElementById("signForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Checking…";
       showLoading("Re-checking location…");
 
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          const accuracy = position.coords.accuracy || 999;
+      try {
+        const position = await getPosition({ timeout: 12000 });
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy || 999;
 
-          if (!isInsideGeofence(lat, lng)) {
-            const dist = Math.round(haversineDistance(lat, lng, TARGET_LAT, TARGET_LNG));
-            showError(
-              `You are not at the authorised location.<br>
-               Please move closer to the site and try again.<br><br>
-               <small>Distance: ~${dist} m (limit ${MAX_RADIUS_METERS} m)</small>`
-            );
-            return;
-          }
-
-          const company = document.getElementById("company").value.trim();
-          const name    = document.getElementById("fullname").value.trim();
-          const reason  = document.querySelector('input[name="reason"]:checked').value;
-          const action  = document.querySelector('input[name="action"]:checked').value;
-          const fid     = getDailyFID();
-
-          const now = new Date();
-          const timestamp = now.toLocaleString(undefined, {
-            year: "numeric", month: "short", day: "numeric",
-            hour: "2-digit", minute: "2-digit", second: "2-digit"
-          });
-
-          // Subject uses IN or OUT based on the selected action
-          const prefix = (action === "Sign In") ? "IN" : "OUT";
-          const subject = `${prefix} - ${reason} - ${company}`;
-
-          const body = [
-            `Action: ${action}`,
-            `Company: ${company}`,
-            `Name: ${name}`,
-            `Reason: ${reason}`,
-            `FID: ${fid}`,
-            `Timestamp: ${timestamp}`,
-            `Location: Confirmed within ${MAX_RADIUS_METERS} m of site`,
-            `Coordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}`,
-            `Accuracy: ±${Math.round(accuracy)} m`
-          ].join("\n");
-
-          const mailto = `mailto:${EMAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-          window.location.href = mailto;
-
-          formCard.style.display = "block";
-          statusCard.style.display = "none";
-          successMsg.classList.add("visible");
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Submitted";
-
-          setTimeout(() => {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "OK / Submit";
-          }, 4000);
-        },
-        (error) => {
-          showError("Could not re-verify location. Please try again.", "⚠️");
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
+        if (!isInsideGeofence(lat, lng)) {
+          const dist = Math.round(haversineDistance(lat, lng, TARGET_LAT, TARGET_LNG));
+          showError(
+            `You are not at the authorised location.
+             <small>
+               Distance: <strong>~${dist} m</strong> (limit ${MAX_RADIUS_METERS} m)<br>
+               Accuracy: <strong>±${Math.round(accuracy)} m</strong>
+             </small>`
+          );
+          isSubmitting = false;
+          return;
         }
-      );
+
+        const company = document.getElementById("company").value.trim();
+        const name    = document.getElementById("fullname").value.trim();
+        const reason  = document.querySelector('input[name="reason"]:checked').value;
+        const action  = document.querySelector('input[name="action"]:checked').value;
+        const fid     = getDailyFID();
+
+        const now = new Date();
+        const timestamp = now.toLocaleString(undefined, {
+          year: "numeric", month: "short", day: "numeric",
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        });
+
+        const prefix = (action === "Sign In") ? "IN" : "OUT";
+        const subject = `${prefix} - ${reason} - ${company}`;
+
+        const body = [
+          `Action: ${action}`,
+          `Company: ${company}`,
+          `Name: ${name}`,
+          `Reason: ${reason}`,
+          `FID: ${fid}`,
+          `Timestamp: ${timestamp}`,
+          `Location: Confirmed within ${MAX_RADIUS_METERS} m of site`,
+          `Coordinates: ${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+          `Accuracy: ±${Math.round(accuracy)} m`
+        ].join("\n");
+
+        const mailto = `mailto:${EMAIL_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailto;
+
+        formCard.style.display = "block";
+        statusCard.style.display = "none";
+        successMsg.classList.add("visible");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitted";
+
+        setTimeout(() => {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "OK / Submit";
+        }, 4000);
+
+      } catch (error) {
+        showError("Could not re-verify location. Please try again.", "⚠️");
+        isSubmitting = false;
+      }
     });
 
-    // Radio button visual feedback
     document.querySelectorAll('.radio-group input').forEach(input => {
       input.addEventListener('change', function () {
         const group = this.closest('.radio-group');
@@ -519,7 +680,6 @@
       });
     });
 
-    // Start location check on page load
     checkLocation();
   </script>
 </body>
